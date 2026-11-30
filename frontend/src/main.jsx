@@ -21,7 +21,7 @@ const appStores = [
 ];
 
 function Brand() {
-  return <a className="brand" href="#top" aria-label="РИВ ГОШ, начало страницы">РИВ<span />ГОШ</a>;
+  return <a className="brand" href="#top" aria-label="РИВ ГОШ, начало страницы">РИВ ГОШ</a>;
 }
 
 function App() {
@@ -123,8 +123,7 @@ function App() {
           <div className="wrap hero-layout">
             <div className="hero-content">
               <p className="pilot-label">Учебный эксперимент</p>
-              <h1 id="hero-title">Кофе с собой.<br />Бальзам в подарок.</h1>
-              <p className="hero-copy">Пройдите опрос и посмотрите, как выглядел бы QR-код на бесплатный бальзам Eva Mosaic в демоверсии акции</p>
+              <h1 id="hero-title">Получи бальзам бесплатно</h1>
               <p className="hero-note">
                 Без покупки в магазине, регистрации и карты лояльности.
                 <sup><a href="#prototype-note" aria-label="Примечание об учебном прототипе">*</a></sup>
