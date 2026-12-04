@@ -8,7 +8,7 @@
 .offer-survey form { max-width: 740px; }
 .offer-survey fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .offer-survey-intro { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; margin-top: 16px; }
-.offer-survey-intro p, .offer-survey-hint, .offer-survey-pass p { color: var(--muted); line-height: 1.5; }
+.offer-survey-intro p, .offer-survey-hint { color: var(--muted); line-height: 1.5; }
 .offer-survey-progress { color: var(--cherry); font-weight: 700; font-size: .875rem; }
 .offer-survey progress {
   display: block;
@@ -68,9 +68,6 @@
 .offer-survey-action { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; margin-top: 18px; }
 .offer-survey-action button:disabled { opacity: .55; cursor: default; }
 .offer-survey-error { color: var(--cherry); margin-top: 8px; }
-.offer-survey-pass { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px 40px; }
-.offer-survey-pass p { max-width: 40ch; margin-top: 12px; }
-.offer-survey-pass img { width: clamp(160px, 22vw, 212px); height: auto; background: white; border-radius: 10px; }
 
 @keyframes survey-step-in {
   from { opacity: .4; transform: translateY(5px); }
@@ -78,8 +75,7 @@
 }
 
 @media (max-width: 640px) {
-  .offer-survey-options, .offer-survey-pass { grid-template-columns: 1fr; }
-  .offer-survey-pass img { grid-row: 1; }
+  .offer-survey-options { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .offer-survey-step { animation: none; }

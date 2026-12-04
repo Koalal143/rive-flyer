@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import qrcode from 'qrcode-generator';
-import { getSurveyGiftCode, submitOfferSurvey } from './analytics.js';
+import { hasOfferSurveyResponse, submitOfferSurvey } from './analytics.js';
 import './survey.css';
 
 const questions = [
@@ -54,32 +53,10 @@ const questions = [
   { title: 'Что могло бы помешать вам посетить РИВ ГОШ?', field: 'barrier' },
 ];
 
-function GiftPass({ code, headingRef }) {
-  const url = new URL('/gift/' + encodeURIComponent(code), window.location.origin);
-  const qr = qrcode(0, 'M');
-  qr.addData(url.href);
-  qr.make();
-  const image = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr.createSvgTag(8));
-
-  return (
-    <div className="offer-survey-pass offer-survey-step">
-      <div>
-        <h2 ref={headingRef} tabIndex={-1}>Ваш QR-код готов</h2>
-        <p>Этот демонстрационный код показывает, как могло бы работать получение бальзама. В магазине код не действует.</p>
-        <div className="offer-survey-action">
-          <a className="button button-dark" href="#shops">Найти магазин</a>
-          <a className="text-button" href={image} download="rive-gauche-qr.svg">Сохранить QR-код</a>
-        </div>
-      </div>
-      <img width={212} height={212} src={image} alt="Демонстрационный QR-код учебного проекта" />
-    </div>
-  );
-}
-
 export function OfferSurvey() {
   const [step, setStep] = useState(-1);
   const [answers, setAnswers] = useState({ motivations: [], motivation_other: '', barrier: '' });
-  const [giftCode, setGiftCode] = useState(getSurveyGiftCode);
+  const [completed, setCompleted] = useState(hasOfferSurveyResponse);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const stepHeading = useRef(null);
@@ -91,7 +68,7 @@ export function OfferSurvey() {
 
   useEffect(() => {
     if (step >= 0) stepHeading.current?.focus();
-  }, [step, giftCode]);
+  }, [step, completed]);
 
   function update(field, value) {
     setAnswers(previous => ({ ...previous, [field]: value }));
@@ -118,12 +95,12 @@ export function OfferSurvey() {
     }
     setBusy(true);
     try {
-      const code = await submitOfferSurvey({
+      await submitOfferSurvey({
         ...answers,
         motivation_other: answers.motivations.includes('other') ? answers.motivation_other.trim() : '',
         barrier: answers.barrier.trim(),
       });
-      setGiftCode(code);
+      setCompleted(true);
     } catch {
       setError(true);
     } finally {
@@ -134,14 +111,16 @@ export function OfferSurvey() {
   return (
     <section className="section offer-survey" id="survey" aria-labelledby="offer-survey-title">
       <div className="wrap offer-survey-inner">
-        <h2 id="offer-survey-title" className={question || giftCode ? 'visually-hidden' : undefined}>
-          Ответьте на шесть вопросов
+        <h2 id="offer-survey-title" className={question || completed ? 'visually-hidden' : undefined}>
+          Опрос о предложении
         </h2>
-        {giftCode ? (
-          <GiftPass code={giftCode} headingRef={stepHeading} />
+        {completed ? (
+          <div className="offer-survey-step">
+            <h3 ref={stepHeading} tabIndex={-1}>Спасибо за ответы</h3>
+          </div>
         ) : !question ? (
           <div className="offer-survey-intro">
-            <p>После опроса здесь появится демонстрационный QR-код.</p>
+            <p>Расскажите, что вы думаете о подборке и предложении. Опрос добровольный.</p>
             <button type="button" className="button button-dark" onClick={() => setStep(0)}>Начать опрос</button>
           </div>
         ) : (
@@ -202,7 +181,7 @@ export function OfferSurvey() {
                 </button>
               )}
               <button type="submit" className="button button-dark" disabled={busy || !ready}>
-                {busy ? 'Отправляем…' : lastStep ? 'Получить QR-код' : 'Дальше'}
+                {busy ? 'Отправляем…' : lastStep ? 'Отправить ответы' : 'Дальше'}
               </button>
             </div>
             {error && <p className="offer-survey-error" role="alert">Ответы не отправились. Попробуйте ещё раз.</p>}

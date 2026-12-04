@@ -155,7 +155,7 @@ def preview_gift() -> HTMLResponse:
     return render_gift_page(
         "Демонстрационный QR-код",
         "Вы открыли страницу тестового кода учебного проекта.",
-        "/?ignore-metrics=true#survey",
+        "/?ignore-metrics=true#gift-access",
     )
 
 
@@ -172,7 +172,7 @@ def verify_gift(gift_code: UUID) -> HTMLResponse:
     title = "Демонстрационный код подтверждён" if issued else "Код не найден"
     message = ("Код создан в учебном прототипе и не даёт права на получение подарка в РИВ ГОШ."
                if issued else "Проверьте QR-код, выданный после опроса.")
-    return render_gift_page(title, message, "/#survey", 200 if issued else 404)
+    return render_gift_page(title, message, "/#gift-access", 200 if issued else 404)
 
 
 def require_admin(request: Request, credentials: Annotated[HTTPBasicCredentials | None, Depends(basic_auth)]) -> None:

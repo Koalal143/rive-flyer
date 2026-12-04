@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { rubles, selection } from './catalog.js';
-import { ExperimentButton } from './ExperimentNotice.jsx';
-import { withMetricsPreference } from './analytics.js';
+import { rubles, selection, storefrontUrl } from './catalog.js';
+import { trackEvent, withMetricsPreference } from './analytics.js';
 
 const featuredProducts = selection.slice(0, 2);
 const otherProducts = selection.slice(2);
@@ -37,7 +36,7 @@ function ProductCard({ product, featured = false }) {
         </span>
         <span className="product-pricing">
           <span className="product-primary-price">
-            <span className="product-price-label">В РИВ ГОШ</span>
+            <span className="product-price-label">В Рив Гош</span>
             <strong className="product-price">{rubles.format(product.price)}</strong>
           </span>
           {product.competitorPrice != null && (
@@ -248,6 +247,15 @@ function ProductGallery({ product }) {
   );
 }
 
+function StoreLink({ children, href, className }) {
+  return (
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer"
+      onClick={() => trackEvent('site_click')}>
+      {children}
+    </a>
+  );
+}
+
 export function ProductPage({ product }) {
   const isGift = product.price === 0;
   const backHref = isGift ? './' : featuredProducts.includes(product) ? './#selection' : './#selection-more';
@@ -260,7 +268,7 @@ export function ProductPage({ product }) {
         <div className="wrap detail-header-inner">
           <a className="detail-back" href={withMetricsPreference(backHref)}>{backLabel}</a>
           <a className="detail-campaign" href={withMetricsPreference("./")}>Кофе и черешня</a>
-          <ExperimentButton className="detail-store link-button" eventKind="site_click">Сайт РИВ ГОШ</ExperimentButton>
+          <StoreLink className="detail-store link-button" href={storefrontUrl}>Сайт РИВ ГОШ</StoreLink>
         </div>
       </header>
       <main className="wrap product-page" id="product-main">
@@ -282,8 +290,9 @@ export function ProductPage({ product }) {
               </div>
             )}
             {isGift && <a className="button button-dark" href={withMetricsPreference("./#survey")}>Пройти опрос</a>}
-            <ExperimentButton className={isGift ? 'detail-pickup link-button' : 'button button-dark'}
-              eventKind="site_click">Открыть на сайте РИВ ГОШ</ExperimentButton>
+            <StoreLink className={isGift ? 'detail-pickup link-button' : 'button button-dark'} href={product.storeUrl}>
+              Открыть на сайте РИВ ГОШ
+            </StoreLink>
             {!isGift && <p className="fine-print">Цена приведена для демонстрации подборки.</p>}
           </div>
         </div>

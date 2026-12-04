@@ -1,6 +1,6 @@
 const metricsParam = 'ignore-metrics';
 const ignoreMetrics = new URLSearchParams(window.location.search).get(metricsParam) === 'true';
-const surveyGiftKey = ignoreMetrics ? 'rg-survey-preview-gift-code' : 'rg-survey-gift-code';
+const surveyResponseKey = ignoreMetrics ? 'rg-survey-preview-gift-code' : 'rg-survey-gift-code';
 const visitKey = 'rg-analytics-visit';
 const idleLimit = 30 * 60 * 1000;
 const qrFormat = /^[A-Za-z0-9_-]{1,100}$/;
@@ -62,16 +62,15 @@ export function trackEvent(kind, details, id) {
   void eventRequest(kind, details, id).catch(() => {});
 }
 
-export function getSurveyGiftCode() {
+export function hasOfferSurveyResponse() {
   try {
-    return sessionStorage.getItem(surveyGiftKey);
+    return Boolean(sessionStorage.getItem(surveyResponseKey));
   } catch {
-    return null;
+    return false;
   }
 }
 
 export async function submitOfferSurvey(answers) {
-  let giftCode = 'demo';
   if (!ignoreMetrics) {
     const visit = getVisit();
     const response = await fetch('/api/survey/v2/responses', {
@@ -80,17 +79,13 @@ export async function submitOfferSurvey(answers) {
       body: JSON.stringify({ visit_id: visit.id, ...answers }),
     });
     if (!response.ok) throw new Error('Не удалось сохранить ответы');
-    const { gift_code } = await response.json();
-    if (!gift_code) throw new Error('Не удалось получить QR-код');
-    giftCode = gift_code;
     saveVisit(visit);
   }
   try {
-    sessionStorage.setItem(surveyGiftKey, giftCode);
+    sessionStorage.setItem(surveyResponseKey, 'true');
   } catch {
-    // The current document can display the code even without storage.
+    // The current document can show completion even without storage.
   }
-  return giftCode;
 }
 
 export function startAnalytics(productId) {

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { asset, gift, selection } from './catalog.js';
 import { ProductCatalog, ProductPage, productPath } from './ProductCatalog.jsx';
 import { StoreLocator } from './StoreLocator.jsx';
+import { GiftAccess } from './GiftAccess.jsx';
 import { OfferSurvey } from './OfferSurvey.jsx';
 import { ExperimentButton, ExperimentNotice } from './ExperimentNotice.jsx';
 import { startAnalytics } from './analytics.js';
@@ -10,7 +11,7 @@ import './styles.css';
 
 const steps = [
   ['Откройте лендинг', 'Отсканируйте QR-код на стаканчике кофе.'],
-  ['Пройдите опрос', 'Ответьте на шесть вопросов. После отправки появится демонстрационный QR-код.'],
+  ['Выберите способ демовхода', 'Войдите через готовый демоаккаунт или введите тестовый номер и любые шесть цифр кода. Затем появится QR-код.'],
   ['Посмотрите, как работает код', 'Откройте страницу по полученному QR-коду. На карте можно посмотреть ближайший магазин РИВ ГОШ.'],
 ];
 
@@ -129,7 +130,7 @@ function App() {
                 <sup><a href="#prototype-note" aria-label="Примечание об учебном прототипе">*</a></sup>
               </p>
               <div className="hero-actions">
-                <a className="button button-dark" href="#survey">Пройти опрос</a>
+                <a className="button button-dark" href="#gift-access">Получить QR-код</a>
                 <a className="text-button" href={productPath(gift)}>О бальзаме</a>
               </div>
             </div>
@@ -156,7 +157,7 @@ function App() {
             </ol>
           </div>
         </section>
-        <OfferSurvey />
+        <GiftAccess />
         <section className="wrap section shops" id="shops" aria-labelledby="shops-title">
           <div className="section-heading">
             <div>
@@ -167,6 +168,7 @@ function App() {
           </div>
           <StoreLocator />
         </section>
+        <OfferSurvey />
       </main>
       <footer className="footer">
         <div className="wrap footer-inner">
