@@ -105,8 +105,10 @@ export function GiftAccess() {
     <section className="section gift-access" id="gift-access" aria-labelledby="gift-access-title">
       <div className="wrap gift-access-layout">
         <div className="gift-access-intro">
-          <p>Учебная демоверсия</p>
-          <h2 id="gift-access-title">QR-код на бальзам</h2>
+          <h2 id="gift-access-title">
+            QR-код на <span className="gift-access-title-end">бальзам<sup><a href="#prototype-note"
+              aria-label="Примечание об учебном прототипе">*</a></sup></span>
+          </h2>
           <img src={asset('balm')} alt="" loading="lazy" decoding="async" />
         </div>
 
