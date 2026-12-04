@@ -1,6 +1,6 @@
 .gift-access {
   --gift-blush: #f5dce6;
-  --gift-paper: #fffafc;
+  --gift-paper: #fff8fb;
   padding-block: clamp(24px, 7vw, 96px);
   background: radial-gradient(ellipse at 38% 50%, var(--gift-blush), #f9ebf1 42%, transparent 76%);
 }
@@ -43,13 +43,23 @@
 }
 
 .gift-access-panel {
+  position: relative;
+  isolation: isolate;
   min-height: 305px;
   display: grid;
   align-items: center;
   padding: clamp(22px, 4vw, 42px);
+}
+
+.gift-access-panel::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
   border-radius: clamp(22px, 4vw, 34px);
-  background: linear-gradient(145deg, #fffdfd, var(--gift-paper));
-  box-shadow: inset 0 1px #fff, 0 20px 70px -38px #97466268;
+  background: linear-gradient(145deg, var(--gift-paper) 12%, #f9edf2 88%);
+  filter: blur(clamp(7px, 1.15vw, 14px));
+  pointer-events: none;
 }
 
 .gift-access-step { min-width: 0; animation: gift-access-step-in .32s cubic-bezier(.22, .62, .31, 1) both; }
