@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import qrcode from 'qrcode-generator';
-import { asset } from './catalog.js';
+import { asset, storefrontUrl } from './catalog.js';
+import { AppStoreBadges } from './AppStoreBadges.jsx';
 import './gift-access.css';
 
-const demoPhonePrefix = '+7 (000)';
-const demoPhoneLength = 7;
-const digitCount = 6;
-const sessionKey = 'rg-demo-gift-ready';
-
+const sessionKey = 'rg-demo-gift-ready-v2';
+const samplePostUrl = 'https://social.example/coffee-post';
+const screenshotTypes = ['image/jpeg', 'image/png', 'image/webp'];
+const screenshotLimit = 10 * 1024 * 1024;
 function giftIsReady() {
   try {
     return sessionStorage.getItem(sessionKey) === 'true';
@@ -23,49 +23,124 @@ function demoQrImage() {
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qr.createSvgTag(8));
 }
 
+function isPostUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.pathname !== '/' && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+function PhotoProof({ onReview, onBack, headingRef }) {
+  const [link, setLink] = useState('');
+  const [screenshot, setScreenshot] = useState(null);
+  const [confirmed, setConfirmed] = useState(false);
+  const [error, setError] = useState('');
+  const fileInput = useRef(null);
+
+  function chooseFile(event) {
+    const file = event.currentTarget.files[0];
+    setScreenshot(null);
+    setConfirmed(false);
+    setError('');
+    if (!file) return;
+    if (!screenshotTypes.includes(file.type) || file.size === 0 || file.size > screenshotLimit) {
+      event.currentTarget.value = '';
+      setError('Выберите скриншот в формате PNG, JPG или WebP до 10 МБ.');
+      return;
+    }
+    setScreenshot(file);
+    setLink('');
+  }
+
+  function changeLink(value) {
+    setLink(value);
+    setScreenshot(null);
+    fileInput.current.value = '';
+    setConfirmed(false);
+    setError('');
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    if (!screenshot && !isPostUrl(link.trim())) {
+      setError('Добавьте ссылку на пост с https:// или выберите скриншот.');
+      return;
+    }
+    if (!confirmed) {
+      setError('Подтвердите, что в публикации есть фото из кофейни и описание акции.');
+      return;
+    }
+    onReview();
+  }
+
+  return (
+    <form className="gift-access-step" onSubmit={submit} noValidate>
+      <h3 ref={headingRef} tabIndex={-1}>Фото из кофейни</h3>
+      <p>Сделайте фото в кофейне и добавьте к публикации короткое описание акции.
+        Добавьте ссылку на пост с фото или скриншот публикации.</p>
+      <p id="gift-proof-privacy" className="gift-access-hint">
+        Без имён, лиц, профилей и других личных данных. Материалы остаются в этой вкладке.
+        Для проверки сценария можно использовать готовый пример.
+      </p>
+      <div className="gift-proof">
+        <label htmlFor="gift-proof-link">Ссылка на пост</label>
+        <input id="gift-proof-link" className="gift-proof-link" type="url" inputMode="url"
+          autoComplete="off" spellCheck={false} maxLength={2048} placeholder={samplePostUrl} value={link}
+          aria-describedby="gift-proof-privacy" onChange={event => changeLink(event.target.value)} />
+        <input id="gift-proof-file" className="visually-hidden" type="file" ref={fileInput}
+          accept={screenshotTypes.join(',')} aria-describedby="gift-proof-privacy" onChange={chooseFile} />
+        <div className="gift-proof-alternatives">
+          <label htmlFor="gift-proof-file" className="button button-outline">
+            {screenshot ? 'Заменить скриншот' : 'Выбрать скриншот'}
+          </label>
+          <button type="button" className="text-button" onClick={() => {
+            changeLink(samplePostUrl);
+            setConfirmed(true);
+          }}>Использовать пример</button>
+        </div>
+        {screenshot && <p className="gift-proof-file-status" role="status">Скриншот выбран</p>}
+        <label className="gift-proof-confirm">
+          <input type="checkbox" checked={confirmed} onChange={event => {
+            setConfirmed(event.target.checked);
+            setError('');
+          }} />
+          <span>В публикации есть фото из кофейни и описание акции. Личные данные скрыты.</span>
+        </label>
+      </div>
+      {error && <p className="gift-access-error" role="alert">{error}</p>}
+      <div className="gift-access-actions">
+        <button type="submit" className="button button-dark">Пройти демопроверку</button>
+        <button className="text-button" type="button" onClick={onBack}>Назад</button>
+      </div>
+    </form>
+  );
+}
+
 export function GiftAccess() {
   const [step, setStep] = useState(() => giftIsReady() ? 'gift' : 'choose');
-  const [phone, setPhone] = useState('');
-  const [code, setCode] = useState('');
-  const [caret, setCaret] = useState(0);
-  const [error, setError] = useState(false);
   const focusAfterChange = useRef(false);
   const panelTitle = useRef(null);
-  const codeInput = useRef(null);
-  const phoneInput = useRef(null);
 
   useEffect(() => {
     if (!focusAfterChange.current) return;
     focusAfterChange.current = false;
-    const target = { code: codeInput, phone: phoneInput }[step] ?? panelTitle;
-    target.current?.focus({ preventScroll: true });
+    panelTitle.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  useEffect(() => {
+    if (step !== 'review') return;
+    const timeout = window.setTimeout(() => {
+      focusAfterChange.current = true;
+      setStep('approved');
+    }, 1400);
+    return () => window.clearTimeout(timeout);
   }, [step]);
 
   function changeStep(nextStep) {
     focusAfterChange.current = true;
-    setError(false);
     setStep(nextStep);
-  }
-
-  function updateCode(event) {
-    const input = event.currentTarget;
-    const digits = input.value.replace(/\D/g, '').slice(0, digitCount);
-    const position = Math.min(input.value.slice(0, input.selectionStart).replace(/\D/g, '').length, digitCount);
-    input.value = digits;
-    input.setSelectionRange(position, position);
-    setCode(digits);
-    setCaret(position);
-    setError(false);
-  }
-
-  function confirmPhone(event) {
-    event.preventDefault();
-    if (phone.length !== demoPhoneLength) {
-      setError(true);
-      phoneInput.current?.focus();
-      return;
-    }
-    changeStep('code');
   }
 
   function issueGift() {
@@ -74,27 +149,14 @@ export function GiftAccess() {
     } catch {
       // The QR still works when browser storage is unavailable.
     }
-    setPhone('');
-    setCode('');
-    setCaret(0);
     changeStep('gift');
-  }
-
-  function confirmCode(event) {
-    event.preventDefault();
-    if (code.length !== digitCount) {
-      setError(true);
-      codeInput.current?.focus();
-      return;
-    }
-    issueGift();
   }
 
   function chooseAgain() {
     try {
       sessionStorage.removeItem(sessionKey);
     } catch {
-      // Choosing another demo path works even without session storage.
+      // Returning to the start works when browser storage is unavailable.
     }
     changeStep('choose');
   }
@@ -116,80 +178,79 @@ export function GiftAccess() {
           {step === 'choose' && (
             <div className="gift-access-step">
               <h3 ref={panelTitle} tabIndex={-1}>Как получить QR-код</h3>
-              <p>Выберите способ демовхода.</p>
+              <p>Подтвердите фото из кофейни или выберите вход в Рив Гош.</p>
               <div className="gift-access-options">
-                <button type="button" className="button button-dark" onClick={() => changeStep('account')}>
+                <button type="button" className="button button-dark" onClick={() => changeStep('photo')}>
+                  Фото из кофейни
+                </button>
+                <button type="button" className="button button-outline" onClick={() => changeStep('account')}>
                   Войти в Рив Гош
                 </button>
-                <button type="button" className="button button-outline" onClick={() => changeStep('phone')}>
-                  Ввести номер телефона
-                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 'photo' && <PhotoProof headingRef={panelTitle} onReview={() => changeStep('review')}
+            onBack={() => changeStep('choose')} />}
+
+          {(step === 'review' || step === 'approved') && (
+            <div className="gift-access-step" key={step}>
+              <h3 ref={panelTitle} tabIndex={-1}>{step === 'review' ? 'Идёт демопроверка' : 'Демопроверка завершена'}</h3>
+              <p>Прототип показывает этап модерации. Проверка содержания публикации в этот сценарий не входит.</p>
+              <div className="gift-access-actions">
+                {step === 'approved' && <button type="button" className="button button-dark" onClick={issueGift}>Получить QR-код</button>}
+                <button type="button" className="text-button" onClick={() => changeStep('photo')}>Назад</button>
               </div>
             </div>
           )}
 
           {step === 'account' && (
             <div className="gift-access-step">
-              <h3 ref={panelTitle} tabIndex={-1}>Демоаккаунт Рив Гош</h3>
-              <p>Готовый тестовый профиль. Можно сразу получить QR-код.</p>
-              <div className="gift-access-actions">
-                <button type="button" className="button button-dark" onClick={issueGift}>Войти в демоаккаунт</button>
-                <button type="button" className="text-button" onClick={() => changeStep('choose')}>Назад</button>
+              <h3 ref={panelTitle} tabIndex={-1}>Вход в Рив Гош</h3>
+              <p>Данные аккаунта здесь не запрашиваются.</p>
+              <div className="gift-access-options">
+                <div className="gift-access-app-option">
+                  <div className="gift-access-bonus-note" id="gift-app-bonus" role="note">
+                    <span className="gift-access-bubble-amount">До <strong>2&nbsp;500</strong></span>
+                    <span className="gift-access-bubble-copy">
+                      бонусов<a className="gift-bonus-footnote"
+                        href="#prototype-note" aria-label="Примечание о бонусах">*</a>
+                    </span>
+                  </div>
+                  <button type="button" className="button button-dark" aria-describedby="gift-app-bonus"
+                    onClick={() => changeStep('app')}>Скачать приложение</button>
+                </div>
+                <button type="button" className="button button-outline" onClick={() => changeStep('website')}>Через сайт</button>
               </div>
+              <button type="button" className="text-button gift-access-restart" onClick={() => changeStep('choose')}>Назад</button>
             </div>
           )}
 
-          {step === 'phone' && (
-            <form className="gift-access-step" onSubmit={confirmPhone}>
-              <h3><label htmlFor="demo-gift-phone">Введите тестовый номер</label></h3>
-              <p id="demo-gift-phone-help">После +7 (000) добавьте любые 7 цифр. SMS не отправляется.</p>
-              <div className="gift-access-number">
-                <span aria-hidden="true">{demoPhonePrefix}</span>
-                <input ref={phoneInput} id="demo-gift-phone" type="text" inputMode="numeric"
-                  autoComplete="off" placeholder="123-45-67" value={phone}
-                  aria-describedby={error ? 'demo-gift-phone-help demo-gift-phone-error' : 'demo-gift-phone-help'}
-                  aria-invalid={error || undefined} onChange={event => {
-                    const value = event.currentTarget.value.replace(/^\+7\s*\(000\)/, '');
-                    setPhone(value.replace(/\D/g, '').slice(0, demoPhoneLength));
-                    setError(false);
-                  }} />
-              </div>
-              {error && <p className="gift-access-error" id="demo-gift-phone-error" role="alert">Введите все 7 цифр.</p>}
-              <div className="gift-access-actions">
-                <button type="submit" className="button button-dark">Перейти к вводу кода</button>
-                <button type="button" className="text-button" onClick={() => changeStep('choose')}>Назад</button>
-              </div>
-            </form>
-          )}
-
-          {step === 'code' && (
-            <form className="gift-access-step" onSubmit={confirmCode}>
-              <h3><label htmlFor="demo-gift-code">Введите код</label></h3>
-              <p id="demo-gift-code-help">Подойдут любые 6 цифр, например 123456.</p>
-              <div className="gift-access-code">
-                <input ref={codeInput} id="demo-gift-code" type="text" inputMode="numeric"
-                  autoComplete="off" spellCheck={false} value={code}
-                  aria-describedby={error ? 'demo-gift-code-help demo-gift-code-error' : 'demo-gift-code-help'}
-                  aria-invalid={error || undefined} onChange={updateCode}
-                  onSelect={event => setCaret(event.currentTarget.selectionStart)} />
-                <div className="gift-access-digits" aria-hidden="true">
-                  {Array.from({ length: digitCount }, (_, index) => (
-                    <span key={index} data-caret={index === Math.min(caret, digitCount - 1)}>
-                      {code[index] ?? '–'}
-                    </span>
-                  ))}
+          {(step === 'website' || step === 'app') && (
+            <div className="gift-access-step" key={step}>
+              <h3 ref={panelTitle} tabIndex={-1}>{step === 'app' ? 'Вход через приложение' : 'Вход через сайт'}</h3>
+              <p>Для демонстрации достаточно нажать «Получить демо-QR». Данные аккаунта здесь не запрашиваются.</p>
+              {step === 'app' && (
+                <div className="gift-access-bonus">
+                  <strong>
+                    До 2 500 бонусов за установку и регистрацию в приложении<a className="gift-bonus-footnote"
+                      href="#prototype-note" aria-label="Примечание о бонусах">*</a>
+                  </strong>
+                  <span>Актуальные бонусы определяет Рив Гош по своим правилам.</span>
                 </div>
+              )}
+              <div className="gift-access-external">
+                {step === 'app' ? <AppStoreBadges directLinks /> : (
+                  <a className="text-button" href={storefrontUrl} target="_blank" rel="noopener noreferrer">
+                    Открыть официальный сайт
+                  </a>
+                )}
               </div>
-              {error && <p className="gift-access-error" id="demo-gift-code-error" role="alert">Введите все 6 цифр.</p>}
               <div className="gift-access-actions">
-                <button className="button button-dark" type="submit">Получить QR-код</button>
-                <button className="text-button" type="button" onClick={() => {
-                  setCode('');
-                  setCaret(0);
-                  changeStep('phone');
-                }}>Назад</button>
+                <button type="button" className="button button-dark" onClick={issueGift}>Получить демо-QR</button>
+                <button type="button" className="text-button" onClick={() => changeStep('account')}>Назад</button>
               </div>
-            </form>
+            </div>
           )}
 
           {step === 'gift' && (

@@ -908,7 +908,7 @@
           "format": "table",
           "editorMode": "code",
           "rawQuery": true,
-          "rawSql": "WITH stores (id, label) AS (VALUES\n    ('app_store', 'App Store'),\n    ('google_play', 'Google Play'),\n    ('rustore', 'RuStore')\n)\nSELECT stores.label AS \"Магазин\", count(events.id) AS \"Клики\",\n       count(DISTINCT events.visit_id) AS \"Визиты с кликом\"\nFROM stores\nLEFT JOIN analytics_events AS events ON events.target = stores.id\n    AND events.kind = 'app_click' AND $__timeFilter(events.recorded_at)\nGROUP BY stores.id, stores.label\nORDER BY \"Клики\" DESC, stores.label"
+          "rawSql": "WITH stores (id, label) AS (VALUES\n    ('app_store', 'App Store'),\n    ('google_play', 'Google Play'),\n    ('rustore', 'RuStore'),\n    ('app_gallery', 'AppGallery')\n)\nSELECT stores.label AS \"Магазин\", count(events.id) AS \"Клики\",\n       count(DISTINCT events.visit_id) AS \"Визиты с кликом\"\nFROM stores\nLEFT JOIN analytics_events AS events ON events.target = stores.id\n    AND events.kind = 'app_click' AND $__timeFilter(events.recorded_at)\nGROUP BY stores.id, stores.label\nORDER BY \"Клики\" DESC, stores.label"
         }
       ]
     },

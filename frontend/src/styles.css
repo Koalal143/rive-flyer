@@ -511,6 +511,13 @@ select { min-height: 42px; padding: .45rem .7rem; border-radius: 5px; border: 1p
 .app-badge img { width: auto; height: 100%; }
 /* The official Google Play artwork includes vertical transparent padding. */
 .app-badge img[src$='google-play.png'] { height: calc(var(--app-badge-height) * 250 / 192); }
+/* The AppGallery preview has a 540 × 160 badge centered in a square. */
+.app-badge img[src$='app-gallery.png'] {
+  width: calc(var(--app-badge-height) * 540 / 160);
+  object-fit: cover;
+  clip-path: inset(5%);
+  transform: scale(1.11111);
+}
 
 .product-detail {
   min-height: 100svh;
@@ -709,9 +716,15 @@ select { min-height: 42px; padding: .45rem .7rem; border-radius: 5px; border: 1p
   .hero {
     --hero-field: radial-gradient(ellipse at 68% 74%, #edb0c1, #f6d4de 40%, var(--hero-edge) 76%);
     --hero-fade: clamp(115px, 34vw, 175px);
+    display: grid;
+    min-height: 100svh;
     padding-bottom: 30px;
   }
-  .hero-layout { min-height: 0; grid-template-columns: 1fr; }
+  .hero-layout {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
   .hero-content { padding-block: 29px 0; }
   .pilot-label { margin-bottom: 13px; }
   h1 { font-size: clamp(2.45rem, 9.7vw, 4.65rem); }
@@ -727,6 +740,13 @@ select { min-height: 42px; padding: .45rem .7rem; border-radius: 5px; border: 1p
   .steps li { grid-template-columns: 1.65rem 1fr; }
   .footer-inner { flex-direction: column; align-items: start; }
   .footer-links { flex-direction: column; align-items: start; gap: 14px; }
+}
+@media (max-width: 740px) and (max-height: 620px) {
+  .hero { padding-bottom: 18px; }
+  .hero-content { padding-top: 18px; }
+  .hero-actions { gap: 4px 10px; }
+  .hero-actions .button { padding-inline: .7rem; font-size: .875rem; }
+  .hero-art { height: clamp(165px, 33svh, 245px); }
 }
 @media (max-width: 740px) {
   .detail-header-inner { min-height: 56px; grid-template-columns: 1fr auto; }

@@ -289,7 +289,7 @@ export function ProductPage({ product }) {
                 <CompetitorPrice price={product.competitorPrice} />
               </div>
             )}
-            {isGift && <a className="button button-dark" href={withMetricsPreference("./#survey")}>Пройти опрос</a>}
+            {isGift && <a className="button button-dark" href={withMetricsPreference("./#gift-access")}>Получить QR-код</a>}
             <StoreLink className={isGift ? 'detail-pickup link-button' : 'button button-dark'} href={product.storeUrl}>
               Открыть на сайте РИВ ГОШ
             </StoreLink>

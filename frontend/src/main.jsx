@@ -5,20 +5,15 @@ import { ProductCatalog, ProductPage, productPath } from './ProductCatalog.jsx';
 import { StoreLocator } from './StoreLocator.jsx';
 import { GiftAccess } from './GiftAccess.jsx';
 import { OfferSurvey } from './OfferSurvey.jsx';
+import { AppStoreBadges } from './AppStoreBadges.jsx';
 import { ExperimentButton, ExperimentNotice } from './ExperimentNotice.jsx';
 import { startAnalytics } from './analytics.js';
 import './styles.css';
 
 const steps = [
   ['Откройте лендинг', 'Отсканируйте QR-код на стаканчике кофе.'],
-  ['Выберите способ демовхода', 'Войдите через готовый демоаккаунт или введите тестовый номер и любые шесть цифр кода. Затем появится QR-код.'],
+  ['Выберите способ участия', 'Пройдите демопроверку фото из кофейни или попробуйте вход в Рив Гош через сайт либо приложение.'],
   ['Посмотрите, как работает код', 'Откройте страницу по полученному QR-коду. На карте можно посмотреть ближайший магазин РИВ ГОШ.'],
-];
-
-const appStores = [
-  ['App Store', 'app_store', 'app-store.svg'],
-  ['Google Play', 'google_play', 'google-play.png'],
-  ['RuStore', 'rustore', 'rustore.png'],
 ];
 
 function Brand() {
@@ -126,7 +121,7 @@ function App() {
               <p className="pilot-label">Учебный эксперимент</p>
               <h1 id="hero-title">Получи бальзам бесплатно</h1>
               <p className="hero-note">
-                Без покупки в магазине, регистрации и карты лояльности.
+                Без покупки в магазине.
                 <sup><a href="#prototype-note" aria-label="Примечание об учебном прототипе">*</a></sup>
               </p>
               <div className="hero-actions">
@@ -172,17 +167,10 @@ function App() {
       </main>
       <footer className="footer">
         <div className="wrap footer-inner">
-          <div><Brand /><p id="prototype-note">* Учебный прототип. QR-код демонстрационный.</p></div>
+          <div><Brand /><p id="prototype-note">* Учебный прототип. QR-код и 2 500 бонусов показаны для примера.</p></div>
           <div className="footer-links">
             <ExperimentButton className="link-button" eventKind="site_click">Сайт РИВ ГОШ</ExperimentButton>
-            <div className="app-links" aria-label="Магазины приложений">
-              {appStores.map(([name, target, badge]) => (
-                <ExperimentButton className="app-badge link-button" key={name} eventKind="app_click" eventTarget={target}
-                  aria-label={`Скачать на ${name}`}>
-                  <img src={`${import.meta.env.BASE_URL}store-badges/${badge}`} alt="" />
-                </ExperimentButton>
-              ))}
-            </div>
+            <AppStoreBadges />
           </div>
         </div>
       </footer>

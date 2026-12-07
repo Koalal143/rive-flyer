@@ -14,7 +14,7 @@ PRODUCTS = {
     "eva", "holika", "influence", "tangle", "celimax",
     "luxvisage", "universum", "loreal", "the-act-hand", "the-act-extra", "divage",
 }
-STORES = {"app_store", "google_play", "rustore"}
+STORES = {"app_store", "google_play", "rustore", "app_gallery"}
 
 
 def connect_analytics() -> psycopg.Connection:
